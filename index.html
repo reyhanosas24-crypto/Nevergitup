@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>For You</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #0f172a;
+            color: #f8fafc;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            overflow: hidden;
+            position: relative;
+        }
+        /* Canvas pikeun animasi 3D di background */
+        #canvas3d {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+        }
+        /* Kartu tetep di luhureun canvas 3D */
+        .card {
+            background-color: rgba(30, 41, 59, 0.85); /* Rada transparan ngarah background 3D katingali */
+            backdrop-filter: blur(8px); /* Efek kaca frosted glass */
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+            text-align: center;
+            max-width: 400px;
+            width: 90%;
+            position: relative;
+            z-index: 10;
+        }
+        h2 { color: #38bdf8; }
+        p { font-size: 16px; line-height: 1.6; }
+        .highlight-text {
+            font-style: italic;
+            color: #38bdf8;
+            font-size: 18px;
+            font-weight: bold;
+            margin: 20px 0;
+            line-height: 1.5;
+        }
+        .btn {
+            background-color: #38bdf8;
+            color: #0f172a;
+            border: none;
+            padding: 10px 20px;
+            font-size: 16px;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            margin: 10px;
+            transition: all 0.2s ease;
+        }
+        .btn-no {
+            background-color: #ef4444;
+            color: white;
+            position: absolute;
+        }
+        .hidden { display: none; }
+        .btn-container {
+            margin-top: 20px;
+            height: 50px;
+            position: relative;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- CANVAS PIKEUN ANIMASI 3D BACKGROUND -->
+    <canvas id="canvas3d"></canvas>
+
+    <!-- HALAMAN 1: KALIMAT PENYEMANGAT -->
+    <div id="page1" class="card">
+        <h2>Semangat Terus Ya! ✨</h2>
+        <p>Aku hanya mau bilang, semangat terus kerjanya di sana. Timnya udah asik dan enakeuunn, apalagi ada pak AWI hahah,temen-temen yang lain juga termasuk kamu. Jaga kesehatan terus ya, You are a strong woman!</p>
+        <button class="btn" onclick="nextPage(1, 2)">Lanjut</button>
+    </div>
+
+    <!-- HALAMAN 2: PERIZINAN DATE TRAP -->
+    <div id="page2" class="card hidden">
+        <h2>Quick Question... 🤔</h2>
+        <p>Aku tau kamu mumet dan bosan sangat di situ,nah...kapan-kapan kalau senggang kita ngopi atau zalan-zalan keluar!</p>
+        
+        <div class="btn-container">
+            <button class="btn" onclick="nextPage(2, 3)">Bolleh</button>
+            <button class="btn btn-no" id="btnNo" onmouseover="moveButton()" onclick="moveButton()">kayanya enggak deh</button>
+        </div>
+    </div>
+
+    <!-- HALAMAN 3: KALIMAT TAMBAHAN SEBELUM KE WA -->
+    <div id="page3" class="card hidden">
+        <h2>One Last Thing... 🤍</h2>
+        <p class="highlight-text">"Btw ini hanya melepas penat ajah, setidaknya ada sedikit perbedaan dari hari-hari sebelumnya"</p>
+        <p>ditunggu di WhatsApp ya! 😉</p>
+        <button class="btn" onclick="goToWA()">Kirim ke WA</button>
+    </div>
+
+    <!-- PANGGIL THREE.JS -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+    <script>
+        // --- SECTION ALUR HALAMAN & DATE TRAP ---
+        function nextPage(from, to) {
+            document.getElementById(`page${from}`).classList.add('hidden');
+            document.getElementById(`page${to}`).classList.remove('hidden');
+        }
+
+        function moveButton() {
+            const btnNo = document.getElementById('btnNo');
+            const x = Math.random() * (window.innerWidth < 400 ? 150 : 250) - 50;
+            const y = Math.random() * 100 - 50;
+            btnNo.style.transform = `translate(${x}px, ${y}px)`;
+        }
+
+        function goToWA() {
+            const nomorWA = "6283872814954"; 
+            const text = encodeURIComponent("HEH OSAS! Makasih banyak ya buat web penyemangatnya, kreatif pissan wkwk. Boleh kok, nanti kabarin aja kalau mau ngopi mah! 😉");
+            window.location.href = `https://api.whatsapp.com/send?phone=${nomorWA}&text=${text}`;
+        }
+
+        // --- SECTION ANIMASI 3D BACKGROUND (THREE.JS) ---
+        const canvas = document.getElementById('canvas3d');
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+        const renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true });
+
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        camera.position.z = 5;
+
+        // Nyieun partikel galaksi leutik nu muter (lain bentuk love)
+        const particleCount = 500;
+        const geometry = new THREE.BufferGeometry();
+        const positions = new Float32Array(particleCount * 3);
+
+        for(let i=0; i<particleCount*3; i++) {
+            // Posisi acak ngabentuk bola/pusaran di sabudeureun kartu
+            positions[i] = (Math.random() - 0.5) * 12;
+        }
+
+        geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+
+        // Setting warna jeung ukuran partikel titikna
+        const material = new THREE.PointsMaterial({
+            color: 0x38bdf8,
+            size: 0.05,
+            transparent: true,
+            opacity: 0.8
+        });
+
+        const particleSystem = new THREE.Points(geometry, material);
+        scene.add(particleSystem);
+
+        // Loop Animasi real-time (siga video)
+        function animate() {
+            requestAnimationFrame(animate);
+
+            // Partikel muter salse slow motion
+            particleSystem.rotation.x += 0.001;
+            particleSystem.rotation.y += 0.002;
+
+            renderer.render(scene, camera);
+        }
+        animate();
+
+        // Responsive mun layar di-resize (misal di HP)
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+    </script>
+</body>
+</html>
